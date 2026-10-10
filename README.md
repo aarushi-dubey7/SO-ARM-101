@@ -4,7 +4,7 @@ Portable setup for the **black SO-ARM101 leader** and **white SO-ARM101 follower
 
 ## Set up on another computer
 
-Clone this repository, then run:
+First authenticate and clone this private repository using the intended GitHub account; see [GitHub account setup](docs/GITHUB.md). Then run:
 
 ```bash
 conda env create -f setup/environment-updated-fixed.yml

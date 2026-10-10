@@ -4,7 +4,7 @@ These steps are for the **same physical black leader and white follower**. Their
 
 ## 1. Prepare LeRobot
 
-On the new Mac, install Git, Conda, and system requirements from the [LeRobot installation guide](https://github.com/huggingface/lerobot/blob/4dbbcca496226e00c2281bc0d3ea00610d8c01f7/docs/source/installation.mdx). Clone this repository and run from its root:
+On the new Mac, install Git, Conda, and system requirements from the [LeRobot installation guide](https://github.com/huggingface/lerobot/blob/4dbbcca496226e00c2281bc0d3ea00610d8c01f7/docs/source/installation.mdx). [Authenticate and clone this private repository](GITHUB.md), then run from its root:
 
 ```bash
 conda env create -f setup/environment-updated-fixed.yml
