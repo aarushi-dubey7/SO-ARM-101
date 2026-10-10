@@ -2,6 +2,8 @@
 
 Portable setup for the **black SO-ARM101 leader** and **white SO-ARM101 follower** that were tested together on 2026-10-10. This repository is a small overlay for [Hugging Face LeRobot](https://github.com/huggingface/lerobot): it pins the upstream source, saves the two source fixes and both arm calibrations, and provides repeatable setup and teleoperation commands. The repository is private because the calibration data is specific to these arms.
 
+Find more info about this in my build blog: https://aarushi-dubey.vercel.app/log!
+
 ## Set up on another computer
 
 First authenticate and clone this private repository using the intended GitHub account; see [GitHub account setup](docs/GITHUB.md). Then run:
