@@ -1,0 +1,52 @@
+diff --git a/src/lerobot/motors/feetech/feetech.py b/src/lerobot/motors/feetech/feetech.py
+index 58a65310..bca92426 100644
+--- a/src/lerobot/motors/feetech/feetech.py
++++ b/src/lerobot/motors/feetech/feetech.py
+@@ -227,6 +227,11 @@ class FeetechMotorsBus(SerialMotorsBus):
+             if self.protocol_version == 0:
+                 self.write("Maximum_Acceleration", motor, maximum_acceleration)
+             self.write("Acceleration", motor, acceleration)
++            # Use single-turn STS3215 feedback (upstream fix #3373).
++            if self.motors[motor].model == "sts3215":
++                phase = self.read("Phase", motor, normalize=False)
++                if phase & 0x10:
++                    self.write("Phase", motor, phase & ~0x10)
+ 
+     @property
+     def is_calibrated(self) -> bool:
+diff --git a/src/lerobot/robots/so_follower/so_follower.py b/src/lerobot/robots/so_follower/so_follower.py
+index ca132d10..196a2e20 100644
+--- a/src/lerobot/robots/so_follower/so_follower.py
++++ b/src/lerobot/robots/so_follower/so_follower.py
+@@ -153,7 +153,8 @@ class SOFollower(Robot):
+         print("Calibration saved to", self.calibration_fpath)
+ 
+     def configure(self) -> None:
+-        with self.bus.torque_disabled():
++        self.bus.disable_torque()
++        try:
+             self.bus.configure_motors()
+             for motor in self.bus.motors:
+                 self.bus.write("Operating_Mode", motor, OperatingMode.POSITION.value)
+@@ -168,6 +169,21 @@ class SOFollower(Robot):
+                     self.bus.write("Protection_Current", motor, 250)  # 50% of max current to avoid burnout
+                     self.bus.write("Overload_Torque", motor, 25)  # 25% torque when overloaded
+ 
++            # Power cycling resets the RAM goals. Seed each motor's goal from its
++            # actual position before enabling torque, and verify the write.
++            for motor in self.bus.motors:
++                position = self.bus.read("Present_Position", motor, normalize=False)
++                self.bus.write("Goal_Position", motor, position, normalize=False)
++                goal = self.bus.read("Goal_Position", motor, normalize=False)
++                if goal != position:
++                    raise RuntimeError(
++                        f"Unsafe startup goal for {motor}: expected {position}, got {goal}"
++                    )
++            self.bus.enable_torque()
++        except Exception:
++            self.bus.disable_torque()
++            raise
++
+     def setup_motors(self) -> None:
+         for motor in reversed(self.bus.motors):
+             input(f"Connect the controller board to the '{motor}' motor only and press enter.")
